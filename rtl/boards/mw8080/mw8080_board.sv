@@ -518,11 +518,11 @@ end
 // work RAM (darthvdr): static RAM, no wait states
 logic [7:0] wram_q;
 // RAM pool block 3: u_wram (2048 bytes)
-assign pr_i[3].a_addr = 15'(11'(cpu_a[10:0]));
+assign pr_i[3].a_addr = 16'(11'(cpu_a[10:0]));
 assign pr_i[3].a_d    = cpu_do;
 assign pr_i[3].a_we   = ce & ~cpu_wr_n & ~status[4] & is_wram;
 assign wram_q = pr_o[3].a_q;
-assign pr_i[3].b_addr = 15'(11'(11'd0));
+assign pr_i[3].b_addr = 16'(11'(11'd0));
 assign pr_i[3].b_d    = 8'd0;
 assign pr_i[3].b_we   = 1'b0;
 
@@ -739,11 +739,11 @@ wire [12:0] ram_a  = asel ? cpu_a[12:0] : {row, vcol};
 wire        ram_we = ce & ~cpu_wr_n & (rr[8] ^ rr[9]) & asel;
 
 // RAM pool block 0: u_ram (8192 bytes)
-assign pr_i[0].a_addr = 15'(13'(ram_a));
+assign pr_i[0].a_addr = 16'(13'(ram_a));
 assign pr_i[0].a_d    = cpu_do;
 assign pr_i[0].a_we   = ram_we;
 assign ram_q = pr_o[0].a_q;
-assign pr_i[0].b_addr = 15'(13'(sfl_vb ? cpu_a[12:0] : hs_address[12:0]));
+assign pr_i[0].b_addr = 16'(13'(sfl_vb ? cpu_a[12:0] : hs_address[12:0]));
 assign pr_i[0].b_d    = sfl_vb ? cpu_do : hs_data_in;
 assign pr_i[0].b_we   = sfl_vb ? sfl_wr & cpu_a[15:13] == 3'b010 : hs_write;
 assign vram_qb = pr_o[0].b_q;
@@ -752,11 +752,11 @@ assign hs_data_out = vram_qb;
 // vortex colour: bit 0 of the byte after the one fetched, from a copy of the video RAM read in parallel
 logic [7:0] sram_q;
 // RAM pool block 1: u_sram (8192 bytes)
-assign pr_i[1].a_addr = 15'(13'(v_sfl ? cpu_a[12:0] : ram_a));
+assign pr_i[1].a_addr = 16'(13'(v_sfl ? cpu_a[12:0] : ram_a));
 assign pr_i[1].a_d    = cpu_do;
 assign pr_i[1].a_we   = v_sfl ? sfl_wr & cpu_a[15:13] == 3'b000 : ram_we & v_vtx;
 assign sram_qa = pr_o[1].a_q;
-assign pr_i[1].b_addr = 15'(13'({row, vcol} + 13'd1));
+assign pr_i[1].b_addr = 16'(13'({row, vcol} + 13'd1));
 assign pr_i[1].b_d    = 8'd0;
 assign pr_i[1].b_we   = 1'b0;
 assign sram_q = pr_o[1].b_q;
@@ -777,11 +777,11 @@ wire        cmap = cmap_sel == 2'd1 ? snd2[5] : cmap_sel == 2'd2 ? ~snd2[5] : cm
 wire [10:0] prom_ia = {cmap, row[7:3], vcol};
 
 // RAM pool block 2: u_cprom (4096 bytes)
-assign pr_i[2].a_addr = 15'(12'(reset ? ioctl_addr[11:0] : col_mode == 8'd7 ? {1'b0, p2_a} : {4'b1000, cloud_a}));
+assign pr_i[2].a_addr = 16'(12'(reset ? ioctl_addr[11:0] : col_mode == 8'd7 ? {1'b0, p2_a} : {4'b1000, cloud_a}));
 assign pr_i[2].a_d    = ioctl_dout;
 assign pr_i[2].a_we   = cprom_dl;
 assign cloud_q = pr_o[2].a_q;
-assign pr_i[2].b_addr = 15'(12'({1'b0, prom_ia}));
+assign pr_i[2].b_addr = 16'(12'({1'b0, prom_ia}));
 assign pr_i[2].b_d    = 8'd0;
 assign pr_i[2].b_we   = 1'b0;
 assign cprom_q = pr_o[2].b_q;
@@ -794,21 +794,21 @@ wire [10:0] cram_ca = cram4 ? {cpu_a[12:7], cpu_a[4:0]} : col_mode == 8'd6 ? {1'
 wire [10:0] cram_va = cram4 ? {row[7:2], vcol} : {1'b0, row[7:3], vcol};
 
 // RAM pool block 4: u_cram (2048 bytes)
-assign pr_i[4].a_addr = 15'(11'(cram_ca));
+assign pr_i[4].a_addr = 16'(11'(cram_ca));
 assign pr_i[4].a_d    = cpu_do;
 assign pr_i[4].a_we   = mem_wr & is_cram;
 assign cram_qa = pr_o[4].a_q;
-assign pr_i[4].b_addr = 15'(11'(cram_va));
+assign pr_i[4].b_addr = 16'(11'(cram_va));
 assign pr_i[4].b_d    = 8'd0;
 assign pr_i[4].b_we   = 1'b0;
 assign cram_qb = pr_o[4].b_q;
 
 // RAM pool block 5: u_cram2 (1024 bytes)
-assign pr_i[5].a_addr = 15'(10'(cram_ca[9:0]));
+assign pr_i[5].a_addr = 16'(10'(cram_ca[9:0]));
 assign pr_i[5].a_d    = cpu_do;
 assign pr_i[5].a_we   = mem_wr & is_cram2;
 assign cram2_qa = pr_o[5].a_q;
-assign pr_i[5].b_addr = 15'(10'(cram_va[9:0]));
+assign pr_i[5].b_addr = 16'(10'(cram_va[9:0]));
 assign pr_i[5].b_d    = 8'd0;
 assign pr_i[5].b_we   = 1'b0;
 assign cram2_qb = pr_o[5].b_q;
@@ -1174,11 +1174,11 @@ always_comb begin
 end
 
 // RAM pool block 6: u_irv_ram (128 bytes)
-assign pr_i[6].a_addr = 15'(7'(irv_ram_we ? cmt_a[6:0] : m68_a[6:0]));
+assign pr_i[6].a_addr = 16'(7'(irv_ram_we ? cmt_a[6:0] : m68_a[6:0]));
 assign pr_i[6].a_d    = cmt_d;
 assign pr_i[6].a_we   = irv_ram_we;
 assign irv_ram_q = pr_o[6].a_q;
-assign pr_i[6].b_addr = 15'(7'(7'd0));
+assign pr_i[6].b_addr = 16'(7'(7'd0));
 assign pr_i[6].b_d    = 8'd0;
 assign pr_i[6].b_we   = 1'b0;
 

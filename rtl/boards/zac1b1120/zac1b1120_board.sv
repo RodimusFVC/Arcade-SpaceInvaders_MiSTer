@@ -173,30 +173,30 @@ assign rom0b_a = {7'h08, gfx_va};
 assign gfx_q   = rom0b_d;
 
 // RAM pool block 0: u_vram (1024 bytes)
-assign pr_i[0].a_addr = 15'(10'(ba[9:0]));
+assign pr_i[0].a_addr = 16'(10'(ba[9:0]));
 assign pr_i[0].a_d    = dw_r;
 assign pr_i[0].a_we   = bwr & is_vram;
 assign vram_q = pr_o[0].a_q;
-assign pr_i[0].b_addr = 15'(10'(vram_va));
+assign pr_i[0].b_addr = 16'(10'(vram_va));
 assign pr_i[0].b_d    = 8'd0;
 assign pr_i[0].b_we   = 1'b0;
 assign vram_vq = pr_o[0].b_q;
 
 // RAM pool block 1: u_ram (512 bytes)
-assign pr_i[1].a_addr = 15'(9'(ba[8:0]));
+assign pr_i[1].a_addr = 16'(9'(ba[8:0]));
 assign pr_i[1].a_d    = dw_r;
 assign pr_i[1].a_we   = bwr & is_ram;
 assign ram_q = pr_o[1].a_q;
-assign pr_i[1].b_addr = 15'(9'(9'd0));
+assign pr_i[1].b_addr = 16'(9'(9'd0));
 assign pr_i[1].b_d    = 8'd0;
 assign pr_i[1].b_we   = 1'b0;
 
 // RAM pool block 2: u_pvi (256 bytes)
-assign pr_i[2].a_addr = 15'(8'(ba[7:0]));
+assign pr_i[2].a_addr = 16'(8'(ba[7:0]));
 assign pr_i[2].a_d    = dw_r;
 assign pr_i[2].a_we   = bwr & is_pvi;
 assign pvi_q = pr_o[2].a_q;
-assign pr_i[2].b_addr = 15'(8'(8'd0));
+assign pr_i[2].b_addr = 16'(8'(8'd0));
 assign pr_i[2].b_d    = 8'd0;
 assign pr_i[2].b_we   = 1'b0;
 
