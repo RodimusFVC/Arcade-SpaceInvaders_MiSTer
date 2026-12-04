@@ -8,12 +8,14 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/mw8080/mw8080_board.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/eeprom_93c46/eeprom_93c46.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/boards/zac1b1120/zac1b1120_board.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/dsnd_engine/dsnd_engine.sv
-set_global_assignment -name VERILOG_FILE rtl/cpu/jt680x/jt680x.v
-set_global_assignment -name VERILOG_FILE rtl/cpu/jt680x/jt680x_ctrl.v
-set_global_assignment -name VERILOG_FILE rtl/cpu/jt680x/jt680x_alu.v
-set_global_assignment -name VERILOG_FILE rtl/cpu/jt680x/jt680x_regs.v
-set_global_assignment -name SEARCH_PATH rtl/cpu/jt680x
-set_global_assignment -name QIP_FILE rtl/sound/jt49/hdl/jt49.qip
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ay8910sv/ay8910sv.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/ay8910sv/ay8910sv_fleet.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m6800sv/m6800sv_seq_6800.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m6800sv/m6800sv_seq_6801.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m6800sv/m6800sv_seq_6301.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m6800sv/m6800sv_mcu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m6800sv/m6800sv_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/m6800sv/m6800sv.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/rodimus/s2650sv/s2650sv_all.sv
 set_global_assignment -name SEARCH_PATH rtl
 

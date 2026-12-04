@@ -129,6 +129,30 @@ s2650sv_s2650_cpu s2650_0
     .flag()
 );
 
+// ay_0: Invader's Revenge sound board AY-3-8910 (ay8910sv; default tables = legacy output, 1K loads; both ports have
+// read callbacks)
+chip_pool_pkg::ay8910_i_t ay_0_i;
+chip_pool_pkg::ay8910_o_t ay_0_o;
+ay8910sv_fleet #(.PORTA_PINS(1'b1), .PORTB_PINS(1'b1)) ay_0 (.clk(clk), .i(ay_0_i), .o(ay_0_o));
+
+// m6800_0: MC6800 (sflush main CPU, invrvnge sound CPU): chips-repo m6800sv
+chip_pool_pkg::m680x_i_t m6800_0_i;
+chip_pool_pkg::m680x_o_t m6800_0_o;
+m6800sv #(.MODEL("MC6800")) m6800_0
+(
+    .clk(clk), .cen4(m6800_0_i.cen4), .reset_n(m6800_0_i.reset_n), .halt_n(m6800_0_i.halt_n), .mr(m6800_0_i.mr),
+    .re(m6800_0_i.re), .irq_n(m6800_0_i.irq_n), .nmi_n(m6800_0_i.nmi_n), .d(m6800_0_i.d),
+    .a(m6800_0_o.a), .dout(m6800_0_o.dout), .rw(m6800_0_o.rw), .vma(m6800_0_o.vma), .ba(m6800_0_o.ba),
+    .e(m6800_0_o.e), .q(m6800_0_o.q), .x_cs(m6800_0_o.x_cs), .rom_a(), .rom_d(8'hFF),
+    .p1_in(8'hFF), .p2_in(5'h1F), .p3_in(8'hFF), .p4_in(8'hFF), .is3_n(1'b1),
+    .p1_out(), .p1_ddr(), .p2_out(), .p2_ddr(), .p3_out(), .p3_ddr(), .p4_out(), .p4_ddr(), .os3_n(), .mode()
+);
+assign m6800_0_o.os3_n = 1'b1;  assign m6800_0_o.rom_a = '0;
+assign m6800_0_o.p1_out = 8'h00;  assign m6800_0_o.p2_out = 8'h00;  assign m6800_0_o.p3_out = 8'h00;  assign m6800_0_o.p4_out = 8'h00;
+assign m6800_0_o.p5_out = 8'h00;  assign m6800_0_o.p6_out = 8'h00;  assign m6800_0_o.p7_out = 8'h00;
+assign m6800_0_o.p1_ddr = 8'h00;  assign m6800_0_o.p2_ddr = 8'h00;  assign m6800_0_o.p3_ddr = 8'h00;  assign m6800_0_o.p4_ddr = 8'h00;
+assign m6800_0_o.p5_ddr = 8'h00;  assign m6800_0_o.p6_ddr = 8'h00;  assign m6800_0_o.p7_ddr = 8'h00;
+
 // eeprom93c46_0: invmulti's 93C46 (8080 board)
 chip_pool_pkg::eeprom93c46_i_t eeprom93c46_0_i;
 chip_pool_pkg::eeprom93c46_o_t eeprom93c46_0_o;
@@ -324,6 +348,10 @@ mw8080_board board
     .t8080se_0_o(t8080se_0_o),
     .eeprom93c46_0_i(eeprom93c46_0_i),
     .eeprom93c46_0_o(eeprom93c46_0_o),
+    .ay_0_i(ay_0_i),
+    .ay_0_o(ay_0_o),
+    .m6800_0_i(m6800_0_i),
+    .m6800_0_o(m6800_0_o),
     .pr_i(b8_pr_i),
     .pr_o(pool_o)
 );

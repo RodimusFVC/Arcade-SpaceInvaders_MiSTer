@@ -112,6 +112,10 @@ module mw8080_board
     input  chip_pool_pkg::t8080se_o_t     t8080se_0_o,
     output chip_pool_pkg::eeprom93c46_i_t eeprom93c46_0_i,
     input  chip_pool_pkg::eeprom93c46_o_t eeprom93c46_0_o,
+    output chip_pool_pkg::ay8910_i_t      ay_0_i,
+    input  chip_pool_pkg::ay8910_o_t      ay_0_o,
+    output chip_pool_pkg::m680x_i_t       m6800_0_i,        // sflush main CPU / invrvnge sound CPU (MC6800)
+    input  chip_pool_pkg::m680x_o_t       m6800_0_o,
     output ram_pool_pkg::pram_i_t [6:0]   pr_i,             // RAM pool blocks 0-6 (Pool contract)
     input  ram_pool_pkg::pram_o_t [6:0]   pr_o
 );
@@ -205,7 +209,7 @@ assign i80_wr_n = t8080se_0_o.wr_n;
 assign i80_a    = t8080se_0_o.a;
 assign i80_do   = t8080se_0_o.dout;
 
-// sflush: MC6800 (jt680x, 6800 microcode) at E = 1.5 MHz, cen = 4 x E = 6 MHz (39.936 MHz x 375 / 2496).
+// sflush: MC6800 at E = 1.5 MHz, cen = 4 x E = 6 MHz (39.936 MHz x 375 / 2496).
 // invrvnge: the same instance is the M6802 sound CPU (4 MHz crystal, E = 1 MHz), cen = 4 MHz (x 250 / 2496).
 // A bus cycle spans 4 cen: each write is latched on every cen while wr is high and committed once, a clock after
 // the cycle ends (one pulse per write, final data), at the latched address.
@@ -227,31 +231,28 @@ logic        irv_nmi;
 
 /////////////////////////////  Shared CPU / sound chip pool  /////////////////////////////
 
-// Only one of these sets runs at a time, so they share one MC6800 (rtl/chip_pool_pkg.sv). It stays on the board
-// with the AY below until the jotego refactor (Pool contract); the 8080 is the dispatcher's t8080se_0. rst is on the bus: the watchdog resets it, other sets hold it in reset.
+// Only one of these sets runs at a time, so they share one MC6800: the dispatcher's m6800_0 (MODEL "MC6800"; the
+// invrvnge 6802's 128 B RAM is board RAM, pool block 6). rst is on the bus: the watchdog resets it, other sets hold it
+// in reset.  Address / R/W / VMA are held for the whole bus cycle (4 cen); m68_wr = a valid write cycle.
 // m6800_0: Straight Flush main CPU (variant 21), Invader's Revenge sound CPU (sound map 10)
-chip_pool_pkg::m6800_i_t sfl_m6800_0_i, irv_m6800_0_i, m6800_0_i;
-chip_pool_pkg::m6800_o_t m6800_0_o;
-assign m6800_0_i = v_irv ? irv_m6800_0_i : sfl_m6800_0_i;
-
-assign sfl_m6800_0_i.rst = ~rst_n | ~v_sfl;  assign sfl_m6800_0_i.cen = m68_cen;  assign sfl_m6800_0_i.din = cpu_di;
-assign sfl_m6800_0_i.irq = m68_irq & v_sfl;  assign sfl_m6800_0_i.nmi = 1'b0;
-assign irv_m6800_0_i.rst = ~rst_n;           assign irv_m6800_0_i.cen = m68_cen;  assign irv_m6800_0_i.din = irv_di;
-assign irv_m6800_0_i.irq = 1'b0;             assign irv_m6800_0_i.nmi = irv_nmi;
-
-wire [15:0] m6800_0_a;
-wire  [7:0] m6800_0_do;
-wire        m6800_0_wr;
-
-jt680x m6800_0         // POOL-EXCEPTION: jotego chip, kept on the board until the jotego refactor (Pool contract)
-(
-    .rst(m6800_0_i.rst), .clk(clk), .cen(m6800_0_i.cen), .wr(m6800_0_wr), .addr(m6800_0_a), .din(m6800_0_i.din),
-    .dout(m6800_0_do), .ext_halt(1'b0), .ba(), .irq(m6800_0_i.irq), .nmi(m6800_0_i.nmi),
-    .irq_icf(1'b0), .irq_ocf(1'b0), .irq_tof(1'b0), .irq_sci(1'b0), .irq_cmf(1'b0), .irq2(1'b0)
-);
-
-assign m6800_0_o.a = m6800_0_a;  assign m6800_0_o.dout = m6800_0_do;  assign m6800_0_o.wr = m6800_0_wr;
-assign m68_a = m6800_0_o.a;      assign m68_do = m6800_0_o.dout;      assign m68_wr = m6800_0_o.wr;
+wire m68_rst = v_irv ? ~rst_n : (~rst_n | ~v_sfl);
+assign m6800_0_i.reset_n = ~m68_rst;
+assign m6800_0_i.halt_n  = 1'b1;
+assign m6800_0_i.mr      = 1'b1;
+assign m6800_0_i.re      = 1'b1;
+assign m6800_0_i.irq_n   = ~(v_irv ? 1'b0 : (m68_irq & v_sfl));
+assign m6800_0_i.nmi_n   = ~(v_irv ? irv_nmi : 1'b0);
+assign m6800_0_i.irq2_n  = 1'b1;
+assign m6800_0_i.is3_n   = 1'b1;
+assign m6800_0_i.tin     = 1'b0;
+assign m6800_0_i.cen4    = m68_cen;
+assign m6800_0_i.d       = v_irv ? irv_di : cpu_di;
+assign m6800_0_i.rom_d   = 8'hFF;
+assign m6800_0_i.p1_in = 8'hFF;  assign m6800_0_i.p2_in = 8'hFF;  assign m6800_0_i.p3_in = 8'hFF;  assign m6800_0_i.p4_in = 8'hFF;
+assign m6800_0_i.p5_in = 8'hFF;  assign m6800_0_i.p6_in = 8'hFF;  assign m6800_0_i.p7_in = 8'hFF;
+assign m68_a  = m6800_0_o.a;
+assign m68_do = m6800_0_o.dout;
+assign m68_wr = ~m6800_0_o.rw & m6800_0_o.x_cs;
 
 logic [15:0] wl_a = 16'd0, cmt_a = 16'd0;
 logic  [7:0] wl_d = 8'd0, cmt_d = 8'd0;
@@ -339,7 +340,7 @@ always_ff @(posedge clk) begin
         m68_irq <= 1'b0;
     else begin
         if (ce && !int_trig_d && int_trig)               m68_irq <= 1'b1;
-        if (m68_cen && !m68_wr && m68_a == 16'h800B)     m68_irq <= 1'b0;
+        if (m68_cen && m6800_0_o.x_cs && m6800_0_o.rw && m68_a == 16'h800B) m68_irq <= 1'b0;
     end
 end
 
@@ -1141,27 +1142,21 @@ end
 localparam IRV_NMI_BIT = 8;                               // counter bit on E: 8 = 1953 Hz (Q8), 7 = 3906 Hz
 wire   [7:0] irv_rom = {rom_hi[7:5], rom_hi[3], rom_hi[4], rom_hi[2:0]};
 logic  [7:0] irv_ram_q, ay_dout;
-logic  [3:0] ay_reg = 4'd0;
-logic        ay_sel = 1'b0;                               // address latch upper nibble 0 = chip selected
 logic  [1:0] irv_e = 2'd0;
 logic  [8:0] irv_div = 9'd0;
 wire         irv_ecen = m68_cen & (irv_e == 2'd3);        // E (1 MHz)
 wire         irv_ram_we = sfl_wr & v_irv & (cmt_a[15:7] == 9'd0);
-wire         ay_wr = sfl_wr & v_irv & (cmt_a == 16'hA002) & ay_sel;
+wire         ay_dwr = sfl_wr & v_irv & (cmt_a == 16'hA002);   // AY data write
+wire         ay_awr = sfl_wr & v_irv & (cmt_a == 16'hA003);   // AY address latch
+wire         ay_rd  = v_irv & ~m68_wr & (m68_a == 16'hA001);  // AY data read
 
 always_ff @(posedge clk) begin
     if (!rst_n || !v_irv) begin
         irv_e   <= 2'd0;
         irv_div <= 9'd0;
-        ay_reg  <= 4'd0;
-        ay_sel  <= 1'b0;
     end else begin
         if (m68_cen) irv_e <= irv_e + 2'd1;
         if (irv_ecen) irv_div <= irv_div + 9'd1;
-        if (sfl_wr && cmt_a == 16'hA003) begin
-            ay_reg <= cmt_d[3:0];
-            ay_sel <= cmt_d[7:4] == 4'd0;
-        end
     end
 end
 assign irv_nmi = irv_div[IRV_NMI_BIT];
@@ -1182,37 +1177,31 @@ assign pr_i[6].b_addr = 16'(7'(7'd0));
 assign pr_i[6].b_d    = 8'd0;
 assign pr_i[6].b_we   = 1'b0;
 
-wire [9:0] ay_snd;
-jt49 u_ay              // POOL-EXCEPTION: jotego chip, kept on the board until the jotego refactor (Pool contract)
-(
-    .rst_n(rst_n & v_irv),
-    .clk(clk),
-    .clk_en(irv_ecen),
-    .addr(ay_reg),
-    .cs_n(~ay_wr),
-    .wr_n(~ay_wr),
-    .din(cmt_d),
-    .sel(1'b1),
-    .dout(ay_dout),
-    .sound(ay_snd),
-    .A(),
-    .B(),
-    .C(),
-    .sample(),
-    .IOA_in({1'b0, snd1[7:1]}),
-    .IOA_out(),
-    .IOB_in(8'hFF),
-    .IOB_out()
-);
+// AY-3-8910 (pool ay_0): bus pins from the 6802 accesses, port A = the port 3 latch >> 1, port B pulled high
+assign ay_0_i.rst    = ~rst_n | ~v_irv;
+assign ay_0_i.ce     = irv_ecen;
+assign ay_0_i.sel    = 1'b1;
+assign ay_0_i.bc2    = 1'b1;
+assign ay_0_i.bdir   = ay_awr | ay_dwr;
+assign ay_0_i.bc1    = ay_awr | ay_rd;
+assign ay_0_i.din    = cmt_d;
+assign ay_0_i.ioa_in = {1'b0, snd1[7:1]};
+assign ay_0_i.iob_in = 8'hFF;
+assign ay_0_i.ym = 1'b0;
+assign ay_dout       = ay_0_o.dout;
+wire signed [17:0] ay_snd = $signed(ay_0_o.mix);
 
-// AY output: DC removed by a 1-pole high pass (4.9 Hz); gain = the reference gameplay level (RMS 7563 over coin /
-// start / first wave); 3 channels at full volume peak ~ +-26.7k
-localparam IRV_GAIN = 70;
-logic signed [26:0] irv_dc = 27'sd0;                     // tau = 2^15 E = 33 ms (4.9 Hz)
-wire  signed [11:0] irv_x  = $signed({2'b00, ay_snd}) - $signed(irv_dc[26:15]);
-always_ff @(posedge clk) if (irv_ecen) irv_dc <= irv_dc + {{15{irv_x[11]}}, irv_x};
-wire  signed [17:0] irv_y  = irv_x * IRV_GAIN;
-wire  signed [15:0] irv_snd = irv_y > 18'sd32767 ? 16'sd32767 : irv_y < -18'sd32768 ? -16'sd32768 : 16'(irv_y);
+// AY output: the legacy output curve idles at -12288 (all channels off); a 1-pole high pass (4.9 Hz) removes it, starting at
+// that level so there is no step at reset. Gain 3/4 = the AY at 0.75 (mix 32768 = full scale)
+localparam signed [17:0] IRV_IDLE = -18'sd12288;
+logic signed [32:0] irv_dc = 33'(IRV_IDLE) <<< 15;       // tau = 2^15 E = 33 ms (4.9 Hz)
+wire  signed [17:0] irv_x  = ay_snd - irv_dc[32:15];
+always_ff @(posedge clk) begin
+    if (!rst_n || !v_irv) irv_dc <= 33'(IRV_IDLE) <<< 15;
+    else if (irv_ecen)    irv_dc <= irv_dc + 33'(irv_x);
+end
+wire  signed [19:0] irv_y  = (20'(irv_x) * 20'sd3) >>> 2;
+wire  signed [15:0] irv_snd = irv_y > 20'sd32767 ? 16'sd32767 : irv_y < -20'sd32768 ? -16'sd32768 : 16'(irv_y);
 
 // Invaders sound boards (Midway, Taito L / PV / CV, invad2ct x2): the dsnd engine in the top runs them from MRA index 5
 // (tools/dsnd_invaders.py); the board hands it ds_p1 / ds_p2 / ds_tune. invad2ct's second board = the second engine.
