@@ -47,3 +47,7 @@ Files added from the Arcade Archive at https://arcarc.xmission.com/ (fetched 202
 - [Midway Service Notes 2.pdf](https://arcarc.xmission.com/PDF_Misc/Midway%20Service%20Notes%202.pdf)
 - [Midway Service Notes 3.pdf](https://arcarc.xmission.com/PDF_Misc/Midway%20Service%20Notes%203.pdf)
 - [Midway_Strapping_Chart.pdf](https://arcarc.xmission.com/PDF_Misc/Midway_Strapping_Chart.pdf)
+
+From the International Arcade Museum (KLOV) manual library (fetched 2026-12-04):
+
+- [Dog_Patch_Logic_Schematic_(A084-90700-B444).pdf](https://www.arcade-museum.com/manuals-videogames/M/MidwayDogpatchLogic.pdf)
