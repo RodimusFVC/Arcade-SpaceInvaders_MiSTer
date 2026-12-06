@@ -74,7 +74,7 @@ FAMILY3 = {
     "schaser":    (0, 3, 0x00, 1, 0),
     "schasercv":  (16, 2, 0x02, 5, 1),
     "crashrd":    (0, 3, 0x00, 1, 0),
-    "steelwkr":   (0, 1, 0x60, 0, 1),
+    "steelwkr":   (0, 1, 0x60, 0, 1),        # own dsnd program "8080bw:steelwkr" (tools/dsnd_steelwkr.py), not invaders:taito
     "indianbt":   (15, 1, 0x10, 3, 0),
     "indianbtbr": (0, 1, 0x10, 4, 0),
     "lupin3":     (0, 1, 0xD0, 1, 0),
